@@ -121,6 +121,8 @@
       color: var(--deep); letter-spacing: -0.01em;
     }
     .logo-text span { color: var(--amber); }
+
+    /* Desktop nav links */
     .nav-links { display: flex; align-items: center; gap: 2rem; }
     .nav-link {
       font-family: 'Roboto Mono', monospace; font-size: 0.72rem;
@@ -134,6 +136,56 @@
     }
     .nav-link:hover { color: var(--amber); }
     .nav-link:hover::after { width: 100%; }
+
+    /* Hamburger button */
+    .hamburger {
+      display: none; flex-direction: column; justify-content: center;
+      gap: 5px; width: 36px; height: 36px; cursor: pointer;
+      background: none; border: none; padding: 4px; border-radius: 6px;
+      transition: background 0.2s;
+    }
+    .hamburger:hover { background: var(--cream-mid); }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--deep); border-radius: 2px;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.2s;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile dropdown menu */
+    .mobile-menu {
+      display: none;
+      position: absolute; top: 64px; left: 0; right: 0;
+      background: var(--cream);
+      border-bottom: 1px solid rgba(200,121,65,0.15);
+      box-shadow: 0 8px 32px rgba(61,28,12,0.1);
+      z-index: 99;
+      transform: translateY(-8px);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+    .mobile-menu.open {
+      opacity: 1; transform: translateY(0); pointer-events: auto;
+    }
+    .mobile-menu-inner {
+      max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 1.25rem;
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .mobile-nav-link {
+      font-family: 'Roboto Mono', monospace; font-size: 0.82rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--deep); text-decoration: none;
+      padding: 0.875rem 0;
+      border-bottom: 1px solid rgba(200,121,65,0.1);
+      transition: color 0.2s;
+    }
+    .mobile-nav-link:last-of-type { border-bottom: none; }
+    .mobile-nav-link:hover { color: var(--amber); }
+    .mobile-cta { margin-top: 1rem; width: 100%; text-align: center; }
 
     /* ── Hero ─────────────────────────────────────────────────── */
     .hero {
@@ -269,9 +321,11 @@
       .sec   { padding: 4rem 1.25rem; }
 
       /* Nav */
-      .nav-inner  { padding: 0 1.25rem; height: 60px; }
-      .nav-links  { display: none; }
-      .nav-cta    { font-size: 0.68rem !important; padding: 0.5rem 1.1rem !important; }
+      .nav-inner   { padding: 0 1.25rem; height: 60px; }
+      .nav-links   { display: none; }
+      .nav-cta     { display: none; }
+      .hamburger   { display: flex; }
+      .mobile-menu { display: block; position: fixed; top: 60px; }
 
       /* Hero */
       .hero-inner {
@@ -330,7 +384,7 @@
 <body>
 
 <!-- ══ NAV ══════════════════════════════════════════════ -->
-<nav class="site-nav">
+<nav class="site-nav" style="position:sticky;top:0;z-index:100;">
   <div class="nav-inner">
 
     <a href="#" class="nav-logo">
@@ -340,6 +394,7 @@
       <span class="logo-text">Dosa <span>by Saquib</span></span>
     </a>
 
+    <!-- Desktop links -->
     <div class="nav-links">
       <a href="#story"     class="nav-link">Our Story</a>
       <a href="#menu"      class="nav-link">Menu</a>
@@ -347,11 +402,29 @@
       <a href="#events"    class="nav-link">Events</a>
     </div>
 
+    <!-- Desktop CTA -->
     <a href="#join" class="btn btn-amber nav-cta" style="font-size:0.7rem;padding:0.6rem 1.3rem;">
       Join Community
     </a>
 
+    <!-- Hamburger (mobile only) -->
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
   </div>
+
+  <!-- Mobile dropdown -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="mobile-menu-inner">
+      <a href="#story"     class="mobile-nav-link" onclick="closeMenu()">Our Story</a>
+      <a href="#menu"      class="mobile-nav-link" onclick="closeMenu()">Menu</a>
+      <a href="#community" class="mobile-nav-link" onclick="closeMenu()">Community</a>
+      <a href="#events"    class="mobile-nav-link" onclick="closeMenu()">Events</a>
+      <a href="#join" class="btn btn-amber mobile-cta" onclick="closeMenu()">Join Community</a>
+    </div>
+  </div>
+
 </nav>
 
 <!-- ══ HERO ══════════════════════════════════════════════ -->
@@ -727,6 +800,30 @@
 </footer>
 
 <script>
+  /* ── Hamburger menu ── */
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  function closeMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+  }
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', isOpen);
+    mobileMenu.setAttribute('aria-hidden', !isOpen);
+  });
+
+  /* Close when clicking outside */
+  document.addEventListener('click', (e) => {
+    if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) closeMenu();
+  });
+
+  /* ── Join form ── */
   function handleJoin(e) {
     e.preventDefault();
     const btn = e.target.querySelector('button');
